@@ -1,1 +1,24 @@
-{"generatedAt":"","note":"not yet run","clean":{},"mixed":{}}
+{
+  "generatedAt": "2026-12-22",
+  "note": "Synthetic clips with known breathing rate (20-80 breaths/min), rendered and analysed by the same code the app uses. Not real patients.",
+  "clean": {
+    "clips": 120,
+    "acceptedPct": 100,
+    "maeAllBpm": 0.2,
+    "maeAcceptedBpm": 0.2,
+    "within3AcceptedPct": 100,
+    "within5AcceptedPct": 100,
+    "maeRejectedBpm": null,
+    "within3RejectedPct": null
+  },
+  "mixed": {
+    "clips": 120,
+    "acceptedPct": 70,
+    "maeAllBpm": 5.3,
+    "maeAcceptedBpm": 1.3,
+    "within3AcceptedPct": 95,
+    "within5AcceptedPct": 96,
+    "maeRejectedBpm": 14.7,
+    "within3RejectedPct": 8
+  }
+}
