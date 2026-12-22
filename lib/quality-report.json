@@ -1,0 +1,22 @@
+{
+  "trainedOn": 270,
+  "train": {
+    "n": 270,
+    "accuracy": 0.9814814814814815,
+    "accepted": 183,
+    "acceptedWrong": 2,
+    "rejected": 87,
+    "rejectedRight": 3,
+    "goodRate": 0.6814814814814815
+  },
+  "test": {
+    "n": 90,
+    "accuracy": 0.9777777777777777,
+    "accepted": 58,
+    "acceptedWrong": 0,
+    "rejected": 32,
+    "rejectedRight": 2,
+    "goodRate": 0.6666666666666666
+  },
+  "label": "estimate within 3 breaths/min of the synthetic ground truth"
+}
