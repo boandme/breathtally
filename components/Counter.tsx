@@ -127,7 +127,7 @@ export function Counter({ initialSource }: { initialSource?: Source }) {
       setUsedFallback(true);
     }
     setReport(rep);
-    setDemoTruth(source === "demo" ? new SynthClip(demoCfg).trueBpm : null);
+    setDemoTruth(source === "demo" ? new SynthClip({ ...demoCfg, seconds: Math.min(60, Math.round(payload.signal.length / fs)) }).trueBpm : null);
     setPhase("result");
   }, [age, source, demoCfg]);
 

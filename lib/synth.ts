@@ -114,7 +114,7 @@ export class SynthClip {
 
   /** The region a health worker would draw: chest and belly. */
   static roi(): Roi {
-    return { x: 0.27, y: 0.4, w: 0.46, h: 0.44 };
+    return { x: 0.32, y: 0.36, w: 0.36, h: 0.48 };
   }
 
   /** Render frame i as RGBA bytes (WIDTH x HEIGHT). */
@@ -127,14 +127,15 @@ export class SynthClip {
     const rand = mulberry32(c.seed * 7919 + i * 104729);
     const b = this.breath(i) * this.ampMod[i];
     const cx = WIDTH * 0.5 + this.dx[i] + this.burstX[i];
-    const cy = HEIGHT * 0.62 + this.dy[i];
-    const rx0 = WIDTH * 0.2,
-      ry0 = HEIGHT * 0.25;
+    const cy = HEIGHT * 0.6 + this.dy[i];
+    const rx0 = WIDTH * 0.15,
+      ry0 = HEIGHT * 0.27;
     const rx = rx0 * (1 + 0.35 * c.amplitude * b);
     const ry = ry0 * (1 + c.amplitude * b);
     const hx = WIDTH * 0.5 + this.dx[i] + this.burstX[i] * 0.8;
-    const hy = HEIGHT * 0.62 - ry0 - HEIGHT * 0.13 + this.dy[i];
-    const hr = HEIGHT * 0.14;
+    const hy = HEIGHT * 0.6 - ry0 - HEIGHT * 0.1 + this.dy[i];
+    const hr = HEIGHT * 0.11;
+    const ly = HEIGHT * 0.6 + ry0 * 0.95 + this.dy[i];
     const flick = c.flicker * Math.sin(i * 0.9) + c.flicker * 0.5 * gauss(rand);
     const lift = 10 * c.amplitude * b; // chest rises toward the light
     for (let y = ya; y < yb; y++) {
@@ -145,8 +146,22 @@ export class SynthClip {
           g = 172 + 16 * weave,
           bl = 205 + 12 * weave;
         // arms
-        const ex = (x - cx) / (rx * 1.45),
-          ey = (y - (cy + ry0 * 0.05)) / (ry0 * 0.42);
+        const vig = 1 - 0.35 * ((x / WIDTH - 0.5) ** 2 + (y / HEIGHT - 0.5) ** 2);
+        r *= vig;
+        g *= vig;
+        bl *= vig;
+        // swaddled legs
+        const lx = (x - cx) / (rx0 * 0.95),
+          lyy = (y - ly) / (ry0 * 0.45);
+        const legs = 1 - smooth(0.95, 1.05, Math.sqrt(lx * lx + lyy * lyy));
+        if (legs > 0) {
+          const fold = 0.92 + 0.08 * Math.sin((x - cx) / 3.2);
+          r = r * (1 - legs) + 238 * fold * legs;
+          g = g * (1 - legs) + 232 * fold * legs;
+          bl = bl * (1 - legs) + 222 * fold * legs;
+        }
+        const ex = (x - cx) / (rx * 1.75),
+          ey = (y - (cy - ry0 * 0.35)) / (ry0 * 0.24);
         const armD = Math.sqrt(ex * ex + ey * ey);
         const arm = 1 - smooth(0.96, 1.04, armD);
         if (arm > 0) {
@@ -171,9 +186,9 @@ export class SynthClip {
         if (body > 0) {
           const stripe = Math.sin(v * Math.PI * 4.5) * 0.5 + 0.5;
           const shade = 1 - 0.22 * d * d + lift * (1 - d);
-          const br = (232 - 30 * stripe) * shade,
-            bg = (196 - 36 * stripe) * shade,
-            bb = (98 - 20 * stripe) * shade;
+          const br = (240 - 34 * stripe) * shade,
+            bg = (158 - 34 * stripe) * shade,
+            bb = (128 - 28 * stripe) * shade;
           r = r * (1 - body) + br * body;
           g = g * (1 - body) + bg * body;
           bl = bl * (1 - body) + bb * body;

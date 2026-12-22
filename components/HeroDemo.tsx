@@ -38,7 +38,7 @@ export function HeroDemo() {
         />
       </svg>
       <figcaption className="flex items-center justify-between text-sm text-muted">
-        <span>Chest and belly motion inside the box</span>
+        <span>Simulated breathing motion (true rate)</span>
         <span className="tabular font-medium text-ink">52 breaths/min</span>
       </figcaption>
     </figure>
