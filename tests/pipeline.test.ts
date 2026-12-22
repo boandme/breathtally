@@ -50,3 +50,12 @@ describe("report", () => {
     expect(rep.reference?.cutoff).toBe(50);
   });
 });
+
+describe("refusal reasons", () => {
+  it("names specific causes from the model rather than a generic message", () => {
+    const { analysis } = analyzeClip({ rateBpm: 38, amplitude: 0.012, jitter: 1.6, bursts: 5, noise: 8, seconds: 30, seed: 77 });
+    expect(analysis.ok).toBe(false);
+    expect(analysis.reasons.length).toBeGreaterThan(0);
+    expect(analysis.reasons[0]).not.toMatch(/too low to give/);
+  });
+});

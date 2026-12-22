@@ -92,9 +92,9 @@ if (run("method")) {
 if (run("mobile")) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/");
+  await page.goto(BASE + (process.env.MOBILE_PATH ?? "/"));
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${OUT}/10-mobile.png` });
+  await page.screenshot({ path: `${OUT}/${process.env.MOBILE_NAME ?? "10-mobile"}.png` });
   await ctx.close();
 }
 await browser.close();

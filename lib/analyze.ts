@@ -99,6 +99,28 @@ export function computeFeatures(
   return { features, bpmSpectral, bpmCount, onsets, filtered };
 }
 
+const REASON_TEXT: Record<keyof Features, string> = {
+  peakShare: "No single breathing rhythm stands out in the motion signal.",
+  peakToNext: "Two or more competing rhythms are present (movement, crying or a second person in view?).",
+  countAgreement: "Counting breath by breath gives a different rate from the overall rhythm.",
+  intervalCv: "Breath intervals are very irregular (movement, crying or camera shake?).",
+  explained: "Motion in the box is not coherent; tighten the box around the chest and belly.",
+  seconds: "The recording is short; count for the full minute.",
+};
+
+/** Name the features that pulled the quality score down the most. */
+export function explainRefusal(f: Features, model: Model = weights as Model): string[] {
+  const contrib = FEATURE_NAMES.map((k, i) => ({
+    k,
+    c: model.coef[i] * ((f[k] - model.means[i]) / (model.stds[i] || 1)),
+  }))
+    .filter((x) => x.c < -0.3)
+    .sort((a, b) => a.c - b.c)
+    .slice(0, 2)
+    .map((x) => REASON_TEXT[x.k]);
+  return contrib.length ? contrib : ["Signal quality is too low to give a reliable number."];
+}
+
 /** Full analysis of a motion signal sampled at fs Hz. */
 export function analyzeSignal(signal: ArrayLike<number>, fs: number, explained = 0.5): Analysis {
   const reasons: string[] = [];
@@ -114,12 +136,12 @@ export function analyzeSignal(signal: ArrayLike<number>, fs: number, explained =
 
   const { features, bpmSpectral, bpmCount, onsets, filtered } = computeFeatures(signal, fs, explained);
   const quality = qualityProbability(features);
-  if (features.peakShare < 0.25) reasons.push("No single breathing rhythm stands out in the motion signal.");
-  if (features.countAgreement > 0.15) reasons.push("Breath-by-breath count and rhythm estimate disagree.");
-  if (features.intervalCv > 0.45) reasons.push("Breath intervals are very irregular (movement, crying or camera shake?).");
-  if (features.explained < 0.2) reasons.push("Motion in the box is not coherent; tighten the box around the chest and belly.");
   const ok = quality >= QUALITY_THRESHOLD;
-  if (!ok && reasons.length === 0) reasons.push("Signal quality is too low to give a reliable number.");
+  if (!ok) reasons.push(...explainRefusal(features));
+  const warnings: string[] = [];
+  if (ok && bpmSpectral >= 90)
+    warnings.push("This rhythm is unusually fast. Check that the box covers the child's chest and belly and nothing else that moves.");
+  if (ok && features.countAgreement > 0.1) warnings.push("The breath-by-breath count differs a little from the rhythm estimate.");
   return {
     ok,
     bpm: ok ? round1(bpmSpectral) : null,
@@ -130,7 +152,7 @@ export function analyzeSignal(signal: ArrayLike<number>, fs: number, explained =
     filtered: Array.from(filtered, (v) => round3(v)),
     quality: round2(quality),
     features,
-    reasons: ok ? reasons.slice(0, 1) : reasons,
+    reasons: ok ? warnings : reasons,
   };
 }
 

@@ -491,6 +491,11 @@ function Result({ report, demoTruth, fallback, onAgain, onReset }: { report: Rep
           <ul className="mt-1 list-disc pl-5 text-muted">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
         </div>
       )}
+      {a.ok && a.reasons.length > 0 && (
+        <div className="rounded-xl border border-warn/30 bg-warn-soft p-4 text-sm text-warn">
+          <ul className="list-disc pl-5">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+        </div>
+      )}
       {demoTruth != null && (
         <p className="rounded-xl bg-ink px-4 py-3 text-sm text-white">
           Simulated clip: the true average rate was <strong className="tabular">{demoTruth.toFixed(1)}</strong> breaths per minute.
