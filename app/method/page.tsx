@@ -29,22 +29,22 @@ function BenchTable() {
         <thead>
           <tr className="border-b border-line text-left text-muted">
             <th className="py-2 font-medium">Test set</th>
-            <th className="font-medium">Clips</th>
-            <th className="font-medium">Given a number</th>
-            <th className="font-medium">Mean error, given</th>
-            <th className="font-medium">Within 3 /min, given</th>
-            <th className="font-medium">Mean error, refused</th>
+            <th className="pr-3 font-medium">Clips</th>
+            <th className="pr-3 font-medium">Given a number</th>
+            <th className="pr-3 font-medium">Mean error, given</th>
+            <th className="pr-3 font-medium">Within 3 /min, given</th>
+            <th className="pr-3 font-medium">Mean error, refused</th>
           </tr>
         </thead>
         <tbody className="tabular">
           {rows.map(([name, s]) => (
             <tr key={name} className="border-b border-line">
               <td className="py-2 pr-2">{name}</td>
-              <td>{s.clips ?? "\u2013"}</td>
-              <td>{s.acceptedPct != null ? `${s.acceptedPct}%` : "\u2013"}</td>
-              <td>{s.maeAcceptedBpm != null ? `${s.maeAcceptedBpm} /min` : "\u2013"}</td>
-              <td>{s.within3AcceptedPct != null ? `${s.within3AcceptedPct}%` : "\u2013"}</td>
-              <td>{s.maeRejectedBpm != null ? `${s.maeRejectedBpm} /min` : "\u2013"}</td>
+              <td className="pr-3">{s.clips ?? "\u2013"}</td>
+              <td className="pr-3">{s.acceptedPct != null ? `${s.acceptedPct}%` : "\u2013"}</td>
+              <td className="pr-3">{s.maeAcceptedBpm != null ? `${s.maeAcceptedBpm} /min` : "\u2013"}</td>
+              <td className="pr-3">{s.within3AcceptedPct != null ? `${s.within3AcceptedPct}%` : "\u2013"}</td>
+              <td className="pr-3">{s.maeRejectedBpm != null ? `${s.maeRejectedBpm} /min` : "\u2013"}</td>
             </tr>
           ))}
         </tbody>
@@ -77,7 +77,7 @@ export default function MethodPage() {
         A logistic-regression model predicts the probability that the estimate is within 3 breaths per minute of the truth. If that probability is below 50%, BreathTally gives no number and lists the reasons. It was trained on {report.trainedOn} synthetic clips with known rates and checked on {report.test.n} clips it never saw: {Math.round(report.test.accuracy * 100)}% of its accept/refuse decisions were right.
       </p>
       <table className="mt-4 w-full text-sm">
-        <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Feature</th><th className="font-medium">Weight (standardised)</th></tr></thead>
+        <thead><tr className="border-b border-line text-left text-muted"><th className="py-2 font-medium">Feature</th><th className="pr-3 font-medium">Weight (standardised)</th></tr></thead>
         <tbody className="tabular">
           {model.features.map((f: string, i: number) => (
             <tr key={f} className="border-b border-line"><td className="py-2 pr-2">{featureText[f] ?? f}</td><td>{model.coef[i] > 0 ? "+" : ""}{model.coef[i].toFixed(2)}</td></tr>
@@ -96,7 +96,7 @@ export default function MethodPage() {
 
       <h2 className="mt-10 text-xl font-bold">5. Benchmark on synthetic clips</h2>
       <p className="mt-3">
-        Simulated infants (20&ndash;80 breaths per minute) rendered frame by frame and pushed through exactly the same code as camera frames. None of these clips were used to train the quality gate. {bench.note}
+        Simulated infants (20&ndash;80 breaths per minute) rendered frame by frame and pushed through exactly the same code as camera frames. None of these clips were used to train the quality gate. They are not recordings of real patients.
       </p>
       <div className="mt-4"><BenchTable /></div>
       <p className="mt-2 text-sm text-muted">Reproduce with <code>npm run benchmark</code>, or run one clip live: <a className="underline" href="/api/benchmark?seed=4242">/api/benchmark?seed=4242</a>.</p>
