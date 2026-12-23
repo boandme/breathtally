@@ -90,5 +90,5 @@ BreathTally is a Next.js (App Router, TypeScript) app styled with Tailwind CSS, 
 Next.js, React, TypeScript, Tailwind CSS, Node.js, Canvas API, MediaDevices API, Vitest, Playwright, GitHub Pages
 
 ## Links
-- GitHub: https://github.com/boandme/frontier26-project
-- Website: https://boandme.github.io/frontier26-project/
+- GitHub: https://github.com/boandme/breathtally
+- Website: https://boandme.github.io/breathtally/

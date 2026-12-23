@@ -1,6 +1,6 @@
 # BreathTally
 
-**Live site: https://boandme.github.io/frontier26-project/**
+**Live site: https://boandme.github.io/breathtally/**
 
 A second count for every child's breathing. BreathTally estimates a child's breathing rate
 from phone video, on the device, and cross-checks it against the health worker's own tap
