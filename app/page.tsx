@@ -91,7 +91,7 @@ export default function Home() {
           {[
             ["It can say \u201cI don\u2019t know\u201d", "A crying, wriggling child or a shaking camera produces a messy signal. Instead of guessing, BreathTally explains why it won't give a number."],
             ["It shows its work", "Every result comes with the breathing waveform, the breaths it detected and your taps on the same timeline, so you can see what was counted."],
-            ["It keeps the video private", "Frames are reduced to a 24 \u00d7 24 grid of brightness values on the phone. Only that motion signal is analysed on the server; no image ever leaves the device."],
+            ["It keeps the video private", "Frames are reduced to a 24 \u00d7 24 grid of brightness values on the phone. Only that motion signal is analysed; no image ever leaves the device."],
           ].map(([t, d]) => (
             <div key={t} className="rounded-xl bg-brand-soft p-5">
               <h3 className="font-semibold text-brand-dark">{t}</h3>

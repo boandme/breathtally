@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ClipCanvas, type ClipCanvasHandle } from "./ClipCanvas";
 import { Notice } from "./Notice";
@@ -118,7 +119,7 @@ export function Counter({ initialSource }: { initialSource?: Source }) {
     const payload = { signal: motion.signal.map((v) => Math.round(v * 1000) / 1000), fs, explained: motion.explained, taps: tapsRef.current, ageBand: age! };
     let rep: Report;
     try {
-      const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const res = await apiFetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error((await res.json()).error ?? "Server error");
       rep = await res.json();
       setUsedFallback(false);

@@ -1,5 +1,7 @@
 # BreathTally
 
+**Live site: https://boandme.github.io/frontier26-project/**
+
 A second count for every child's breathing. BreathTally estimates a child's breathing rate
 from phone video, on the device, and cross-checks it against the health worker's own tap
 count before showing it next to the WHO IMCI fast-breathing cut-off for the child's age.
@@ -37,8 +39,7 @@ npm start          # http://localhost:3000
 ## Privacy
 
 Video frames never leave the browser. Each frame is reduced to a 24 × 24 grid of brightness
-values inside the box, and only the resulting one-number-per-frame motion signal is sent to
-`/api/analyze`. If the server can't be reached, the same analysis runs locally.
+values inside the box, and only the resulting one-number-per-frame motion signal is analysed.
 
 ## Data and sources
 
@@ -49,4 +50,4 @@ values inside the box, and only the resulting one-number-per-frame motion signal
 
 ## Deploy
 
-Zero-config on Vercel: import the repo and deploy. No environment variables or keys.
+Hosted on GitHub Pages: every push to `main` builds the static site, where the API handlers (`route.api.ts`) run in the browser. On a Node host, `npm run build && npm start` serves the same handlers as API routes. No environment variables or keys.

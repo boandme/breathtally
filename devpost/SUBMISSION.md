@@ -28,24 +28,22 @@ BreathTally is a web app for community health workers and the people who train t
 - **Practice**: simulated clips with a hidden rate, chosen close to the age cut-off where errors matter most. After each 30-second round the trainee sees their error and whether their count would have put the child on the right side of the cut-off. Progress stays in the browser.
 - **Method page**: the full pipeline, the quality model's weights, benchmark results and the limits, stated plainly.
 
-The video never leaves the phone. Each frame is reduced to a 24 × 24 grid of brightness values inside the box, and only the one-number-per-frame motion signal is sent to the server.
+The video never leaves the phone. Each frame is reduced to a 24 × 24 grid of brightness values inside the box, and only the one-number-per-frame motion signal is analysed.
 
 It is an educational prototype, not a medical device, and it does not diagnose anything.
 
 ### How we built it
-I built it alone as a Next.js (App Router, TypeScript) app styled with Tailwind CSS, with server-side API routes and no external services or keys.
+BreathTally is a Next.js (App Router, TypeScript) app styled with Tailwind CSS, with no external services or keys. The live site is a static build on GitHub Pages that runs the API route handlers in the browser, so nothing is uploaded; the same code also runs as server API routes on a Node host.
 
-**Video to motion signal (in the browser).** About 15 times a second, the box is drawn into an offscreen canvas and averaged down to 24 × 24 grey pixels. Each frame's mean brightness is removed so lighting flicker and auto-exposure don't look like breathing. Every one of the 576 pixel time series is band-pass filtered to 0.2–1.8 Hz (12–108 breaths per minute) with a zero-phase Butterworth filter that I wrote from the biquad equations. Then principal component analysis by power iteration finds the single pattern of change shared by the most pixels. When a chest and belly rise and fall, that shared pattern is the breathing, wherever the edges and fabric folds are.
+**Video to motion signal (in the browser).** About 15 times a second, the box is drawn into an offscreen canvas and averaged down to 24 × 24 grey pixels. Each frame's mean brightness is removed so lighting flicker and auto-exposure don't look like breathing. Every one of the 576 pixel time series is band-pass filtered to 0.2–1.8 Hz (12–108 breaths per minute) with a zero-phase Butterworth filter written from the biquad equations. Then principal component analysis by power iteration finds the single pattern of change shared by the most pixels. When a chest and belly rise and fall, that shared pattern is the breathing, wherever the edges and fabric folds are.
 
-**Signal to rate (API route).** `POST /api/analyze` takes the signal, the taps and the age band. It makes two independent estimates: the peak of a Hann-windowed periodogram with sub-bin interpolation, and a breath-by-breath count of upward crossings with hysteresis. The spectral estimate is reported and the breath count is used as a check.
+**Signal to rate.** The `/api/analyze` handler takes the signal, the taps and the age band. It makes two independent estimates: the peak of a Hann-windowed periodogram with sub-bin interpolation, and a breath-by-breath count of upward crossings with hysteresis. The spectral estimate is reported and the breath count is used as a check.
 
-**The quality gate (machine learning).** I wrote a seeded simulator that renders a stylised infant lying on a blanket, frame by frame, with a known breathing rate, and controllable sensor noise, camera shake, lighting flicker, gross body movements, faint breathing and rate drift. I generated 360 clips, ran each through the exact pipeline the app uses, computed six features (how much of the signal power sits in the main rhythm, how far the main rhythm stands above the next one, the gap between the two estimates, breath-interval irregularity, motion coherence across the box, recording length) and labelled each clip by whether the estimate landed within 3 breaths per minute of the truth. A logistic regression trained on 270 of them gets 94% of accept/refuse decisions right on the 90 clips it never saw. The weights ship as a small JSON file and `npm run train` reproduces them.
+**The quality gate (machine learning).** A seeded simulator renders a stylised infant lying on a blanket, frame by frame, with a known breathing rate, and controllable sensor noise, camera shake, lighting flicker, gross body movements, faint breathing and rate drift. I generated 360 clips, ran each through the exact pipeline the app uses, computed six features (how much of the signal power sits in the main rhythm, how far the main rhythm stands above the next one, the gap between the two estimates, breath-interval irregularity, motion coherence across the box, recording length) and labelled each clip by whether the estimate landed within 3 breaths per minute of the truth. A logistic regression trained on 270 of them gets 94% of accept/refuse decisions right on the 90 clips it never saw. The weights ship as a small JSON file and `npm run train` reproduces them.
 
 **Cross-check and reference.** Tap rate comes from the intervals between taps. The agreement margin, near-cut-off warning and the WHO IMCI cut-offs live in one small module with unit tests.
 
-**Benchmark.** `npm run benchmark` renders 120 new clean clips and 120 new hard clips (none used in training) and runs the full pipeline. `/api/benchmark?seed=N` runs any single clip live on the server so a judge can check it.
-
-The same analysis code runs on the server and, if the network drops, in the browser.
+**Benchmark.** `npm run benchmark` renders 120 new clean clips and 120 new hard clips (none used in training) and runs the full pipeline. The Method page can also run any single clip live, so a judge can check it.
 
 ### Challenges we ran into
 - **Making motion, not light, the signal.** The simplest approach, averaging the brightness inside the box, is swamped by lighting flicker and auto-exposure. Removing each frame's mean and letting PCA find the shared, band-limited change across 576 pixels made the signal follow the chest instead of the lights.
@@ -78,9 +76,9 @@ The same analysis code runs on the server and, if the network drops, in the brow
 ## Third-party tools, datasets and open-source components
 - Next.js, React, Tailwind CSS, TypeScript (open source, MIT / Apache-2.0)
 - Vitest for tests, tsx to run training and benchmark scripts, Playwright for screenshots (open source)
-- No external datasets: all clips are generated by my own simulator in `lib/synth.ts`
+- No external datasets: all clips are generated by the simulator in `lib/synth.ts`
 - Reference cut-offs: WHO Integrated Management of Childhood Illness chart booklet
-- All code, the simulator, the signal processing and the quality model are my own new work for this hackathon.
+- All code, the simulator, the signal processing and the quality model are new work for this hackathon.
 
 ## References
 - World Health Organization. Pneumonia in children (fact sheet). https://www.who.int/news-room/fact-sheets/detail/pneumonia
@@ -89,8 +87,8 @@ The same analysis code runs on the server and, if the network drops, in the brow
 - Manne SKR, Zhu S, Ostadabbas S, Wan M. Automatic Infant Respiration Estimation from Video: A Deep Flow-based Algorithm and a Novel Public Benchmark (introduces AIRFlowNet and the AIR-125 dataset). arXiv:2307.13110, 2023. https://arxiv.org/abs/2307.13110
 
 ## Built with
-Next.js, React, TypeScript, Tailwind CSS, Node.js, Canvas API, MediaDevices API, Vitest, Playwright, Vercel
+Next.js, React, TypeScript, Tailwind CSS, Node.js, Canvas API, MediaDevices API, Vitest, Playwright, GitHub Pages
 
 ## Links
 - GitHub: https://github.com/boandme/frontier26-project
-- Website: PENDING_DEPLOY
+- Website: https://boandme.github.io/frontier26-project/

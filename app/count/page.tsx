@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Counter } from "@/components/Counter";
+import { CounterFromUrl } from "@/components/CounterFromUrl";
 
 export const metadata: Metadata = { title: "Count breaths · BreathTally" };
 
-export default async function CountPage({ searchParams }: { searchParams: Promise<{ source?: string }> }) {
-  const { source } = await searchParams;
-  const initial = source === "camera" || source === "file" || source === "demo" ? source : undefined;
+export default function CountPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-3xl font-bold tracking-tight">Count breaths</h1>
@@ -13,7 +11,7 @@ export default async function CountPage({ searchParams }: { searchParams: Promis
         Frame the chest and belly, choose the age, then tap once per breath while BreathTally watches the same minute.
       </p>
       <div className="mt-6">
-        <Counter initialSource={initial} />
+        <CounterFromUrl />
       </div>
     </div>
   );

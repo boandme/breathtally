@@ -4,6 +4,7 @@ import model from "@/lib/quality-weights.json";
 import report from "@/lib/quality-report.json";
 import { Notice } from "@/components/Notice";
 import { AGE_BANDS, AGREEMENT_BPM, IMCI_SOURCE } from "@/lib/imci";
+import { BenchmarkTry } from "@/components/BenchmarkTry";
 
 export const metadata: Metadata = { title: "Method and limits · BreathTally" };
 
@@ -67,9 +68,9 @@ export default function MethodPage() {
         <li>Principal component analysis (power iteration) finds the single pattern of change shared by the most pixels. When a chest and belly rise and fall, that pattern is the breathing, wherever the edges and clothing folds happen to be.</li>
       </ol>
 
-      <h2 className="mt-10 text-xl font-bold">2. From signal to a rate (in the API)</h2>
+      <h2 className="mt-10 text-xl font-bold">2. From signal to a rate</h2>
       <p className="mt-3">
-        The phone sends only that one-number-per-frame signal to <code className="rounded bg-white px-1">POST /api/analyze</code>. Two independent estimates are made: the peak of a Hann-windowed periodogram (with sub-bin interpolation), and a breath-by-breath count of upward crossings with hysteresis. The spectral estimate is reported; the breath count is used as a check.
+        The analysis (<code className="rounded bg-white px-1">/api/analyze</code> in the source) receives only that one-number-per-frame signal, never an image. Two independent estimates are made: the peak of a Hann-windowed periodogram (with sub-bin interpolation), and a breath-by-breath count of upward crossings with hysteresis. The spectral estimate is reported; the breath count is used as a check.
       </p>
 
       <h2 className="mt-10 text-xl font-bold">3. A learned quality gate that can refuse</h2>
@@ -99,7 +100,8 @@ export default function MethodPage() {
         Simulated infants (20&ndash;80 breaths per minute) rendered frame by frame and pushed through exactly the same code as camera frames. None of these clips were used to train the quality gate. They are not recordings of real patients.
       </p>
       <div className="mt-4"><BenchTable /></div>
-      <p className="mt-2 text-sm text-muted">Reproduce with <code>npm run benchmark</code>, or run one clip live: <a className="underline" href="/api/benchmark?seed=4242">/api/benchmark?seed=4242</a>.</p>
+      <p className="mt-2 text-sm text-muted">Reproduce with <code>npm run benchmark</code>.</p>
+      <BenchmarkTry />
 
       <h2 className="mt-10 text-xl font-bold">6. Limits</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5">
