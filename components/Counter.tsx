@@ -7,6 +7,7 @@ import { Waveform } from "./Waveform";
 import { AGE_BANDS, AGREEMENT_BPM, type AgeBand } from "@/lib/imci";
 import { extractMotion, rgbaToGrey, sampleRoi, TARGET_FPS, type Roi } from "@/lib/motion";
 import { buildReport, type Report } from "@/lib/report";
+import { nextStep } from "@/lib/next-step";
 import { mulberry32, SynthClip, type SynthConfig } from "@/lib/synth";
 
 type Source = "demo" | "camera" | "file";
@@ -446,7 +447,7 @@ function Result({ report, demoTruth, fallback, onAgain, onReset }: { report: Rep
       case "agree":
         return { tone: "ok", title: `Counts agree: ${v.bpm} breaths per minute`, body: `Your count and the video are ${v.gap} breaths/min apart (limit ${AGREEMENT_BPM}).` };
       case "disagree":
-        return { tone: "warn", title: `Counts disagree by ${v.gap} breaths per minute`, body: "Please recount. Watch the belly as well as the chest, and keep the child calm." };
+        return { tone: "warn", title: `Counts disagree by ${v.gap} breaths per minute`, body: "BreathTally shows no result when the two counts do not match." };
       case "video-only":
         return { tone: "warn", title: `Video estimate only: ${v.bpm} breaths per minute`, body: "You tapped fewer than 3 times, so there is no manual count to compare with. Count by eye before relying on this." };
       case "tap-only":
@@ -468,12 +469,12 @@ function Result({ report, demoTruth, fallback, onAgain, onReset }: { report: Rep
           <p className="mt-1 font-semibold">
             {ref.bpmUsed} /min is {ref.relation === "at-or-above" ? "at or above" : "below"} the fast-breathing cut-off of {ref.cutoff} /min.
           </p>
-          {ref.near && <p className="mt-1 text-sm">This is within 5 breaths of the cut-off. Recount before you classify.</p>}
           <p className="mt-2 text-xs text-muted">
             Reference only. Fast breathing is one sign among several; follow your guideline. Source: <a className="underline" href={report.source.url}>{report.source.title}</a>.
           </p>
         </div>
       )}
+      <NextStepCard report={report} />
       <dl className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-line bg-white p-4">
           <dt className="text-sm text-muted">Video estimate</dt>
@@ -507,6 +508,33 @@ function Result({ report, demoTruth, fallback, onAgain, onReset }: { report: Rep
         <button type="button" onClick={onAgain} className="flex-1 rounded-lg bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-dark">Count again</button>
         <button type="button" onClick={onReset} className="rounded-lg border border-line bg-white px-4 py-3 font-medium">Change setup</button>
       </div>
+    </div>
+  );
+}
+
+function NextStepCard({ report }: { report: Report }) {
+  const step = nextStep(report, report.analysis.features.seconds);
+  const [copied, setCopied] = useState(false);
+  const recount = step.action === "recount";
+  return (
+    <div className={`rounded-xl border-2 p-4 ${recount ? "border-warn/50 bg-white" : "border-brand/50 bg-white"}`}>
+      <p className={`text-xs font-semibold uppercase tracking-wide ${recount ? "text-warn" : "text-brand-dark"}`}>What to do now</p>
+      <p className="mt-1 font-bold">{step.title}</p>
+      <p className="mt-1 text-sm text-muted">{step.detail}</p>
+      {step.record && (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <code className="flex-1 rounded-md bg-paper px-2 py-1.5 text-xs text-ink">{step.record}</code>
+          <button
+            type="button"
+            className="rounded-md border border-line px-3 py-1.5 text-sm font-medium hover:bg-paper"
+            onClick={() => {
+              navigator.clipboard?.writeText(step.record!).then(() => setCopied(true), () => setCopied(false));
+            }}
+          >
+            {copied ? "Copied" : "Copy for the register"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

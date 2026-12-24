@@ -17,6 +17,10 @@ export function HeroDemo() {
           label="Simulated video of an infant lying on a blanket, breathing"
           className="block h-auto w-full [image-rendering:auto]"
           onFrame={(i, clip) => {
+            // Start with a full trace so the first screen already shows the rhythm.
+            // The clip loops, so the frames before the first one are the end of the clip.
+            if (buf.current.length === 0)
+              buf.current = Array.from({ length: N - 1 }, (_, k) => clip.breath((i - (N - 1) + k + clip.frames) % clip.frames));
             buf.current = [...buf.current.slice(-(N - 1)), clip.breath(i)];
             setTrace(buf.current);
           }}
