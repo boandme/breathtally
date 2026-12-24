@@ -94,6 +94,12 @@ export default function MethodPage() {
         {AGE_BANDS.map((b) => <li key={b.id}>{b.label}: {b.cutoff} breaths per minute or more</li>)}
       </ul>
       <p className="mt-2 text-sm text-muted">Source: <a className="underline" href={IMCI_SOURCE.url}>{IMCI_SOURCE.title}</a>.</p>
+      <p className="mt-3">
+        Every result ends with one next step. It asks for a recount when the counts disagree, when only one of them gave a number, or when a
+        count shorter than a full minute lands within 5 breaths of the cut-off (WHO guidance counts for one minute). Otherwise it says what
+        to record, reminds the worker that breathing rate is one sign among several in the IMCI chart, and offers a one-line summary to copy
+        into a register. It never suggests a treatment.
+      </p>
 
       <h2 className="mt-10 text-xl font-bold">5. Benchmark on synthetic clips</h2>
       <p className="mt-3">
