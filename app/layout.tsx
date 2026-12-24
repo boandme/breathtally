@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted space-y-1">
             <p>
               BreathTally is an educational prototype, not a medical device. Video is processed on this device and never
-              uploaded; only the extracted motion numbers are sent for analysis.
+              uploaded.
             </p>
             <p>
               Fast-breathing reference cut-offs: WHO Integrated Management of Childhood Illness (IMCI) chart booklet.

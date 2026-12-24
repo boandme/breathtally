@@ -159,7 +159,7 @@ export function Trainer() {
           ) : (
             <>
               <p className="mt-1 text-sm text-muted">
-                {scored.length} rounds · average error <span className="tabular">{mae!.toFixed(1)}</span> /min · correct side of the cut-off {classOk} of {scored.length}
+                {scored.length} {scored.length === 1 ? "round" : "rounds"} · average error <span className="tabular">{mae!.toFixed(1)}</span> /min · correct side of the cut-off {classOk} of {scored.length}
               </p>
               <table className="mt-3 w-full text-sm">
                 <thead><tr className="text-left text-muted"><th className="py-1 font-normal">Age</th><th className="font-normal">True</th><th className="font-normal">Yours</th><th className="font-normal">Cut-off side</th></tr></thead>
