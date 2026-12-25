@@ -1,7 +1,7 @@
 // Screenshot capture: node scripts/shots.cjs (expects `npm start` on :3000)
 const { chromium } = require("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3000";
-const OUT = "devpost/gallery";
+const OUT = "docs/screenshots";
 (async () => {
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
 if (process.env.FAKE_VIDEO) args.push(`--use-file-for-fake-video-capture=${process.env.FAKE_VIDEO}`);
